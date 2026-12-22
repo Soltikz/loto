@@ -24,6 +24,23 @@ const LOADERS: Record<ImportSource, Loader> = {
   openagenda: (log) => loadOpenAgenda(log, { rediscover }),
 };
 
+/**
+ * Réveille la base avant d'écrire : une base gratuite (Neon) se met en veille
+ * et peut mettre plusieurs secondes à répondre à la première requête.
+ */
+async function wakeDatabase(prisma: PrismaClient, attempts = 6): Promise<void> {
+  for (let i = 1; ; i++) {
+    try {
+      await prisma.$queryRaw`SELECT 1`;
+      return;
+    } catch (err) {
+      if (i >= attempts) throw err;
+      console.log(`  … base en veille, nouvel essai (${i}/${attempts - 1})`);
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+    }
+  }
+}
+
 async function main() {
   const asked = args.filter((a) => !a.startsWith("--")) as ImportSource[];
   const sources = asked.length ? asked : (Object.keys(LOADERS) as ImportSource[]);
@@ -42,6 +59,7 @@ async function main() {
       const t0 = Date.now();
       try {
         const { events, complete } = await LOADERS[source]((m) => console.log(m));
+        await wakeDatabase(prisma);
         // Suppression des lotos disparus uniquement si la lecture de la source a été complète.
         const stats = await saveEvents(prisma, source, events, { dryRun, removeMissing: complete });
         if (!complete) console.log("  ⚠ lecture incomplète : aucun loto existant n'a été retiré");
