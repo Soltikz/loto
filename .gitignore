@@ -39,3 +39,18 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# sqlite
+prisma/*.db
+prisma/*.db-journal
+!.env.example
+
+# cache des imports
+.cache/
+/.next-prod/
+
+# journaux des imports planifiés
+/logs/
+
+# réglages locaux des outils de développement
+.claude/

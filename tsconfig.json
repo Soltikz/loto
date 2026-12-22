@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2017",
-    "lib": ["dom", "dom.iterable", "esnext"],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
@@ -19,9 +23,26 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": [
+        "./src/*"
+      ]
     }
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules"]
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".next-apercu/types/**/*.ts",
+    ".next-audit/types/**/*.ts",
+    ".next-audit2/types/**/*.ts",
+    ".next-prod/types/**/*.ts",
+    ".next-t4/types/**/*.ts",
+    ".next-turbo/types/**/*.ts",
+    ".next-verif/types/**/*.ts",
+    ".next/types/**/*.ts",
+    "next-env.d.ts",
+    ".next-g/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
 }

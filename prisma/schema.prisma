@@ -1,0 +1,190 @@
+// Schéma LotoAvis — SQLite pour un démarrage local immédiat.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String      @id @default(cuid())
+  name         String
+  email        String      @unique
+  passwordHash String?     // null pour un compte créé via Google (sans mot de passe)
+  googleId     String?     @unique // identifiant Google (« sub ») si le compte est relié à Google
+  role         String      @default("USER") // USER | ADMIN
+  emailVerified DateTime?  // date de confirmation de l'adresse email (null = non confirmée)
+  createdAt    DateTime    @default(now())
+  reviews      Review[]
+  reports      Report[]
+  eventReports EventReport[]
+  resetTokens  PasswordResetToken[]
+  verifyTokens EmailVerificationToken[]
+  organizers   Organizer[] @relation("OrganizerCreatedBy")
+  events       Event[]     @relation("EventCreatedBy")
+}
+
+model Organizer {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  // ASSOCIATION | COMITE_DES_FETES | CLUB_SPORTIF | ECOLE | AUTRE
+  kind        String   @default("ASSOCIATION")
+  city        String
+  postalCode  String
+  department  String   // 2 premiers chiffres du code postal (ex : "83")
+  usualVenue  String?  // salle habituelle
+  address     String?
+  lat         Float?
+  lng         Float?
+  description String?
+
+  // Cache des statistiques (recalculé à chaque nouvel avis)
+  ratingAvg   Float?
+  reviewCount Int      @default(0)
+  lastReviewAt DateTime?
+
+  createdById String?
+  createdBy   User?    @relation("OrganizerCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+
+  events      Event[]
+  reviews     Review[]
+
+  @@index([department])
+  @@index([ratingAvg])
+}
+
+model Event {
+  id          String    @id @default(cuid())
+  title       String
+  // Facultatif : les lotos importés n'indiquent pas toujours leur organisateur.
+  organizerId String?
+  organizer   Organizer? @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+
+  startsAt    DateTime  // date + heure de début des parties
+  timeConfirmed Boolean @default(true) // false si l'heure n'a pas pu être déterminée
+  doorsOpen   String?   // heure d'ouverture des portes, ex : "13:30"
+  venue       String    // nom de la salle
+  address     String?
+  city        String
+  postalCode  String
+  department  String
+  lat         Float?
+  lng         Float?
+
+  cardPrice   String?   // prix indicatif, ex : "3 € le carton, 20 € les 8"
+  prizes      String?   // gros lots annoncés
+  info        String?
+  contact     String?   // téléphone / email publiés par la source
+
+  // Provenance : "community" (saisi sur le site), "openagenda", "datatourisme"
+  source       String    @default("community")
+  externalId   String?   // identifiant chez la source (sert à éviter les doublons)
+  sourceUrl    String?   // page d'origine
+  sourceCredit String?   // mention obligatoire : licence + producteur
+  importedAt   DateTime?
+
+  createdById String?
+  createdBy   User?     @relation("EventCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now())
+
+  // Modération : masqué après plusieurs signalements ou par un administrateur
+  hidden      Boolean   @default(false)
+
+  reviews     Review[]
+  reports     EventReport[]
+
+  @@unique([source, externalId])
+  @@index([startsAt])
+  @@index([department])
+}
+
+model Review {
+  id           String    @id @default(cuid())
+  organizerId  String
+  organizer    Organizer @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  eventId      String?
+  event        Event?    @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // 5 critères notés de 1 à 5
+  organisation Int  // Organisation & Rythme
+  ambiance     Int  // Ambiance & Bruit
+  lotsValue    Int  // Qualité des lots vs Prix
+  welcome      Int  // Accueil & Buvette
+  comfort      Int  // Confort de la salle
+  overall      Float // moyenne des 5 critères
+
+  badge        String   // A_REFAIRE | MITIGE | A_EVITER
+  comment      String?
+  eventDate    DateTime // date du loto évalué (minuit UTC du jour)
+  createdAt    DateTime @default(now())
+
+  // Modération : masqué après plusieurs signalements ou par un administrateur
+  hidden       Boolean  @default(false)
+  reports      Report[]
+
+  // Droit de réponse : publié par un administrateur à la demande de l'organisateur
+  orgReply     String?
+  orgReplyAt   DateTime?
+
+  // Un seul avis par joueur, par organisateur et par date de loto
+  @@unique([userId, organizerId, eventDate])
+  @@index([organizerId])
+  @@index([createdAt])
+}
+
+model Report {
+  id        String   @id @default(cuid())
+  reviewId  String
+  review    Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reason    String   // FAUX | INSULTANT | DIFFAMATOIRE | DONNEES_PERSO | AUTRE
+  details   String?
+  status    String   @default("OPEN") // OPEN | DISMISSED | ACTIONED
+  createdAt DateTime @default(now())
+
+  @@unique([reviewId, userId]) // un signalement par personne et par avis
+  @@index([status])
+}
+
+/// Signalement d'une annonce de loto (fausse date, mauvais organisateur…)
+model EventReport {
+  id        String   @id @default(cuid())
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reason    String   // ANNULE | ERREUR | ORGANISATEUR | FAUX | AUTRE
+  details   String?
+  status    String   @default("OPEN") // OPEN | DISMISSED | ACTIONED
+  createdAt DateTime @default(now())
+
+  @@unique([eventId, userId])
+  @@index([status])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique // on ne stocke que l'empreinte SHA-256 du jeton
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+}
+
+model EmailVerificationToken {
+  id        String   @id @default(cuid())
+  codeHash  String   // HMAC du code à 6 chiffres (jamais stocké en clair)
+  attempts  Int      @default(0) // essais ratés (bloqué à 5)
+  userId    String   @unique // un seul code actif par compte
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
