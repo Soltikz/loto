@@ -29,7 +29,7 @@ export async function reportReviewAction(_prev: ReportState, formData: FormData)
   const session = await auth();
   if (!session?.user?.id) return { error: "Connectez-vous pour signaler un avis." };
   if (!(await isEmailVerified(session.user.id))) return { error: NOT_VERIFIED_MESSAGE };
-  if (!rateLimit(`report:${session.user.id}`, 20, 60 * 60_000)) return { error: "Trop de signalements, réessayez plus tard." };
+  if (!await rateLimit(`report:${session.user.id}`, 20, 60 * 60_000)) return { error: "Trop de signalements, réessayez plus tard." };
 
   const parsed = reportSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Signalement invalide" };
@@ -119,7 +119,7 @@ export async function reportEventAction(_prev: ReportState, formData: FormData):
   const session = await auth();
   if (!session?.user?.id) return { error: "Connectez-vous pour signaler une annonce." };
   if (!(await isEmailVerified(session.user.id))) return { error: NOT_VERIFIED_MESSAGE };
-  if (!rateLimit(`report:${session.user.id}`, 20, 60 * 60_000)) return { error: "Trop de signalements, réessayez plus tard." };
+  if (!await rateLimit(`report:${session.user.id}`, 20, 60 * 60_000)) return { error: "Trop de signalements, réessayez plus tard." };
 
   const parsed = eventReportSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Signalement invalide" };

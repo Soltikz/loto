@@ -2,14 +2,14 @@
 
 Plateforme communautaire : repérer les prochains lotos près de chez soi, consulter la réputation des organisateurs, noter les lotos auxquels on a participé.
 
-**Stack** : Next.js 15 (App Router, TypeScript) · Tailwind CSS v4 · lucide-react · Prisma 6 + SQLite · Auth.js v5 (email + mot de passe) · Leaflet / react-leaflet + OpenStreetMap · géocodage [API Adresse](https://api-adresse.data.gouv.fr) (repli automatique sur la Géoplateforme IGN).
+**Stack** : Next.js 15 (App Router, TypeScript) · Tailwind CSS v4 · lucide-react · Prisma 6 + PostgreSQL · Auth.js v5 (email + mot de passe) · Leaflet / react-leaflet + OpenStreetMap · géocodage [API Adresse](https://api-adresse.data.gouv.fr) (repli automatique sur la Géoplateforme IGN).
 
 ## Démarrage
 
 ```bash
 npm install          # génère aussi le client Prisma
 cp .env.example .env # puis : npx auth secret (clé des sessions)
-npm run db:setup     # crée la base SQLite (vide)
+npm run db:setup     # crée les tables (DATABASE_URL = votre base PostgreSQL)
 npm run import       # récupère les vrais lotos (DATAtourisme + OpenAgenda)
 npm run dev          # http://localhost:3000
 npm test             # vérifie les règles principales
@@ -28,6 +28,21 @@ La base ne contient que des données réelles : les lotos importés et les contr
 | `npx tsx --env-file=.env scripts/fix-organizer-names.ts [--dry-run]` | Réapplique les règles de nommage aux organisateurs déjà en base |
 
 > En production, régénérez `AUTH_SECRET` (`npx auth secret`).
+
+## Mise en ligne sur Vercel
+
+1. **Base** : créer une base PostgreSQL sur [neon.tech](https://neon.tech) (offre gratuite, région Europe). Noter les deux adresses : « pooled » et directe.
+2. **Données** : dans `.env`, renseigner `DATABASE_URL` (pooled) et `DATABASE_URL_UNPOOLED` (directe), puis :
+   ```bash
+   npm run db:setup
+   npm run db:transfert -- prisma/dev.db   # copie l'ancienne base SQLite
+   ```
+3. **Vercel** : « Add New > Project », importer le dépôt GitHub. Variables d'environnement (cocher « Production » seulement) :
+   `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `AUTH_SECRET` (`npx auth secret`), `AUTH_URL` (adresse du site), `ADMIN_EMAILS`,
+   `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, et les mentions légales `NEXT_PUBLIC_*`.
+   La commande `vercel-build` applique les migrations puis construit le site.
+4. **Import quotidien** : dans GitHub, ajouter les secrets `DATABASE_URL`, `DATABASE_URL_UNPOOLED` et `OPENAGENDA_KEY`
+   (Settings > Secrets and variables > Actions), puis lancer une fois « Import des lotos » dans l'onglet Actions.
 
 ## Réglages (.env)
 
@@ -49,7 +64,7 @@ Voir `.env.example`. Les principaux :
 - **Un avis par joueur, par organisateur et par date de loto** (contrainte en base). Chacun peut supprimer ses propres avis.
 - **Signalement** : bouton « Signaler » sous chaque avis (connexion requise). À 3 signalements de personnes différentes, l'avis est masqué automatiquement et ne compte plus dans la note, en attendant la décision d'un administrateur sur `/admin/moderation` (réafficher, masquer, supprimer).
 - **Lotos importés sans organisateur** : tout joueur connecté peut indiquer l'organisateur depuis la fiche du loto (sans écraser une information existante).
-- **Sécurité des comptes** : 8 essais de mot de passe par email toutes les 15 min, limites par adresse IP sur la connexion, l'inscription et la réinitialisation, limites de publication (10 avis / 10 annonces par heure). Mot de passe oublié : lien à usage unique valable 1 h (seule l'empreinte du jeton est stockée). Ces limites sont en mémoire : derrière plusieurs serveurs, utiliser un stockage partagé (Redis…).
+- **Sécurité des comptes** : 8 essais de mot de passe par email toutes les 15 min, limites par adresse IP sur la connexion, l'inscription et la réinitialisation, limites de publication (10 avis / 10 annonces par heure). Mot de passe oublié : lien à usage unique valable 1 h (seule l'empreinte du jeton est stockée). Les compteurs sont stockés en base, donc communs à toutes les instances.
 - **Pages légales** : `/mentions-legales`, `/confidentialite`, `/charte-des-avis` (transparence sur la collecte et le contrôle des avis), liées dans le pied de page. À faire relire avant une mise en ligne publique.
 - **Référencement** : `robots.txt`, `sitemap.xml` (lotos à venir + organisateurs), descriptions par page, vrais codes 404.
 
@@ -130,5 +145,4 @@ src/
 
 - Les filtres sont appliqués en mémoire après la requête SQL : adapté à quelques milliers d'événements. Au-delà, passer à PostgreSQL + PostGIS (ou à une bounding box en SQL).
 - Pas de preuve de participation au loto : les avis sont déclaratifs, modérés a posteriori.
-- SQLite convient pour un serveur unique ; pour un hébergeur « serverless » (Vercel…) ou plusieurs serveurs, passer à PostgreSQL.
 - Le jeu `db:demo` est fictif et réservé au développement ; il ne se lance pas sur une base contenant des données réelles.

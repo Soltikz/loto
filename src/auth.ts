@@ -38,14 +38,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const email = parsed.data.email.toLowerCase();
         // Anti force brute : 8 essais par email toutes les 15 minutes.
         const key = `login:${email}`;
-        if (!rateLimit(key, 8, 15 * 60_000)) throw new TooManyAttempts();
+        if (!await rateLimit(key, 8, 15 * 60_000)) throw new TooManyAttempts();
 
         let user = await prisma.user.findUnique({ where: { email } });
         // Compte créé via Google : pas de mot de passe (il peut en définir un via « mot de passe oublié »).
         if (!user?.passwordHash) return null;
         const ok = await bcrypt.compare(parsed.data.password, user.passwordHash);
         if (!ok) return null;
-        resetRateLimit(key);
+        await resetRateLimit(key);
         // Promotion automatique des adresses listées dans ADMIN_EMAILS.
         const admins = (process.env.ADMIN_EMAILS ?? "").split(",").map((s) => s.trim().toLowerCase());
         if (user.role !== "ADMIN" && admins.includes(email)) {

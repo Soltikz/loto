@@ -1,0 +1,50 @@
+# Import quotidien des lotos vers la base en ligne.
+# Secrets à créer dans GitHub (Settings > Secrets and variables > Actions) :
+#   DATABASE_URL, DATABASE_URL_UNPOOLED, OPENAGENDA_KEY (facultatif)
+name: Import des lotos
+
+on:
+  schedule:
+    - cron: "0 4 * * *" # chaque jour vers 5 h ou 6 h, heure de Paris
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: import-lotos
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+      OPENAGENDA_KEY: ${{ secrets.OPENAGENDA_KEY }}
+    steps:
+      - name: Vérifier la configuration
+        id: config
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::notice::Secret DATABASE_URL absent : import ignoré."
+          else
+            echo "ok=oui" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.config.outputs.ok == 'oui'
+      - uses: actions/setup-node@v4
+        if: steps.config.outputs.ok == 'oui'
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/cache@v4
+        if: steps.config.outputs.ok == 'oui'
+        with:
+          path: .cache/openagenda-agendas.json
+          key: agendas-${{ github.run_id }}
+          restore-keys: agendas-
+      - run: npm ci
+        if: steps.config.outputs.ok == 'oui'
+      - run: npx tsx scripts/import.ts
+        if: steps.config.outputs.ok == 'oui'

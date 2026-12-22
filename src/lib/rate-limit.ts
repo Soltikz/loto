@@ -1,31 +1,22 @@
-import "server-only";
+import { prisma } from "@/lib/prisma";
 
 /**
- * Limiteur de débit en mémoire (fenêtre glissante simple).
- * Suffisant pour un serveur unique ; derrière plusieurs instances,
- * le remplacer par un stockage partagé (Redis, Upstash…).
+ * Limiteur de débit (fenêtre glissante) stocké en base : les compteurs sont communs à toutes
+ * les instances du serveur, y compris sur un hébergement « serverless » comme Vercel.
  */
-const hits = new Map<string, number[]>();
 
 /** Renvoie true si l'action est autorisée, false si la limite est atteinte. */
-export function rateLimit(key: string, max: number, windowMs: number): boolean {
+export async function rateLimit(key: string, max: number, windowMs: number): Promise<boolean> {
   const now = Date.now();
-  const recent = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
-  if (recent.length >= max) {
-    hits.set(key, recent);
-    return false;
-  }
-  recent.push(now);
-  hits.set(key, recent);
-
-  // Nettoyage occasionnel pour ne pas grossir indéfiniment.
-  if (hits.size > 10_000) {
-    for (const [k, v] of hits) if (!v.some((t) => now - t < windowMs)) hits.delete(k);
-  }
+  const recent = await prisma.rateHit.count({ where: { key, createdAt: { gt: new Date(now - windowMs) } } });
+  if (recent >= max) return false;
+  await prisma.rateHit.create({ data: { key, expiresAt: new Date(now + windowMs) } });
+  // Nettoyage occasionnel des lignes périmées.
+  if (Math.random() < 0.02) await prisma.rateHit.deleteMany({ where: { expiresAt: { lt: new Date(now) } } });
   return true;
 }
 
 /** Remet le compteur à zéro (ex : connexion réussie). */
-export function resetRateLimit(key: string) {
-  hits.delete(key);
+export async function resetRateLimit(key: string): Promise<void> {
+  await prisma.rateHit.deleteMany({ where: { key } });
 }

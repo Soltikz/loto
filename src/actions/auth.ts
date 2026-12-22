@@ -46,7 +46,7 @@ async function doSignIn(email: string, password: string, redirectTo: string): Pr
 const confirmUrl = (next: string) => `/confirmer-email${next && next !== "/" ? `?suite=${encodeURIComponent(next)}` : ""}`;
 
 export async function loginAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
-  if (!rateLimit(`login-ip:${await clientIp()}`, 30, 15 * 60_000)) {
+  if (!await rateLimit(`login-ip:${await clientIp()}`, 30, 15 * 60_000)) {
     return { error: "Trop de tentatives depuis cette connexion. Réessayez dans 15 minutes." };
   }
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
@@ -70,7 +70,7 @@ const registerSchema = z.object({
 });
 
 export async function registerAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
-  if (!rateLimit(`register:${await clientIp()}`, 5, 60 * 60_000)) {
+  if (!await rateLimit(`register:${await clientIp()}`, 5, 60 * 60_000)) {
     return { error: "Trop d'inscriptions depuis cette connexion. Réessayez plus tard." };
   }
   const parsed = registerSchema.safeParse(Object.fromEntries(formData));
@@ -110,7 +110,7 @@ const RESET_TTL_MS = 60 * 60_000; // 1 heure
 export async function requestPasswordResetAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   if (!z.string().email().safeParse(email).success) return { fieldErrors: { email: ["Email invalide"] } };
-  if (!rateLimit(`reset:${email}`, 3, 60 * 60_000) || !rateLimit(`reset-ip:${await clientIp()}`, 10, 60 * 60_000)) {
+  if (!await rateLimit(`reset:${email}`, 3, 60 * 60_000) || !await rateLimit(`reset-ip:${await clientIp()}`, 10, 60 * 60_000)) {
     return { error: "Trop de demandes. Réessayez dans une heure." };
   }
 
@@ -169,7 +169,7 @@ export type ResendState = { ok?: boolean; error?: string } | undefined;
 export async function resendVerificationAction(): Promise<ResendState> {
   const session = await auth();
   if (!session?.user?.id) return { error: "Vous n'êtes pas connecté." };
-  if (!rateLimit(`verify-resend:${session.user.id}`, 3, 60 * 60_000)) {
+  if (!await rateLimit(`verify-resend:${session.user.id}`, 3, 60 * 60_000)) {
     return { error: "Code déjà renvoyé plusieurs fois : patientez une heure et vérifiez vos courriers indésirables." };
   }
   const user = await prisma.user.findUnique({ where: { id: session.user.id } });
@@ -185,7 +185,7 @@ export type CodeState = { error?: string } | undefined;
 export async function confirmEmailCodeAction(_prev: CodeState, formData: FormData): Promise<CodeState> {
   const session = await auth();
   if (!session?.user?.id) return { error: "Votre session a expiré : reconnectez-vous." };
-  if (!rateLimit(`verify-code:${session.user.id}`, 20, 60 * 60_000)) {
+  if (!await rateLimit(`verify-code:${session.user.id}`, 20, 60 * 60_000)) {
     return { error: "Trop d'essais. Patientez une heure." };
   }
   const code = String(formData.get("code") ?? "").replace(/\D/g, "");

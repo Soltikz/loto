@@ -41,7 +41,7 @@ export async function createEventAction(_prev: FormState, formData: FormData): P
   const session = await auth();
   if (!session?.user?.id) return { error: "Vous devez être connecté pour annoncer un loto." };
   if (!(await isEmailVerified(session.user.id))) return { error: NOT_VERIFIED_MESSAGE };
-  if (!rateLimit(`event:${session.user.id}`, 10, 60 * 60_000)) {
+  if (!await rateLimit(`event:${session.user.id}`, 10, 60 * 60_000)) {
     return { error: "Trop d'annonces publiées en peu de temps. Réessayez dans une heure." };
   }
 
@@ -125,7 +125,7 @@ export async function updateEventAction(_prev: FormState, formData: FormData): P
   const session = await auth();
   if (!session?.user?.id) return { error: "Vous devez être connecté." };
   if (!(await isEmailVerified(session.user.id))) return { error: NOT_VERIFIED_MESSAGE };
-  if (!rateLimit(`event-edit:${session.user.id}`, 20, 60 * 60_000)) return { error: "Trop de modifications, réessayez plus tard." };
+  if (!await rateLimit(`event-edit:${session.user.id}`, 20, 60 * 60_000)) return { error: "Trop de modifications, réessayez plus tard." };
 
   const event = await prisma.event.findUnique({
     where: { id: String(formData.get("eventId") ?? "") },
@@ -202,7 +202,7 @@ export async function assignOrganizerAction(_prev: FormState, formData: FormData
   const session = await auth();
   if (!session?.user?.id) return { error: "Vous devez être connecté." };
   if (!(await isEmailVerified(session.user.id))) return { error: NOT_VERIFIED_MESSAGE };
-  if (!rateLimit(`assign:${session.user.id}`, 20, 60 * 60_000)) return { error: "Trop de modifications, réessayez plus tard." };
+  if (!await rateLimit(`assign:${session.user.id}`, 20, 60 * 60_000)) return { error: "Trop de modifications, réessayez plus tard." };
 
   const eventId = String(formData.get("eventId") ?? "");
   const event = await prisma.event.findUnique({ where: { id: eventId }, select: { id: true, organizerId: true } });

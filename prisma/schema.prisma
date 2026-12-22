@@ -1,11 +1,13 @@
-// Schéma LotoAvis — SQLite pour un démarrage local immédiat.
+// Schéma LotoAvis — PostgreSQL (Neon, Supabase ou serveur local).
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  // Connexion directe (sans « pooler »), utilisée par les migrations.
+  directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
 model User {
@@ -187,4 +189,15 @@ model EmailVerificationToken {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   expiresAt DateTime
   createdAt DateTime @default(now())
+}
+
+/// Actions récentes comptées par le limiteur anti-abus (partagé entre toutes les instances).
+model RateHit {
+  id        String   @id @default(cuid())
+  key       String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@index([key, createdAt])
+  @@index([expiresAt])
 }

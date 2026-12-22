@@ -42,7 +42,7 @@ export async function createReviewAction(_prev: FormState, formData: FormData): 
   const userId = session.user.id;
   if (!(await isEmailVerified(userId))) return { error: NOT_VERIFIED_MESSAGE };
 
-  if (!rateLimit(`review:${userId}`, 10, 60 * 60_000)) {
+  if (!await rateLimit(`review:${userId}`, 10, 60 * 60_000)) {
     return { error: "Trop d'avis publiés en peu de temps. Réessayez dans une heure." };
   }
 
@@ -144,7 +144,7 @@ export async function updateReviewAction(_prev: FormState, formData: FormData): 
   const session = await auth();
   if (!session?.user?.id) return { error: "Vous devez être connecté." };
   if (!(await isEmailVerified(session.user.id))) return { error: NOT_VERIFIED_MESSAGE };
-  if (!rateLimit(`review-edit:${session.user.id}`, 20, 60 * 60_000)) return { error: "Trop de modifications, réessayez plus tard." };
+  if (!await rateLimit(`review-edit:${session.user.id}`, 20, 60 * 60_000)) return { error: "Trop de modifications, réessayez plus tard." };
 
   const review = await prisma.review.findUnique({
     where: { id: String(formData.get("reviewId") ?? "") },

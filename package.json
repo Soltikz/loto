@@ -9,13 +9,15 @@
     "lint": "eslint",
     "postinstall": "prisma generate",
     "db:push": "prisma db push",
-    "db:setup": "prisma db push",
+    "db:setup": "prisma migrate deploy",
     "db:studio": "prisma studio",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "import": "tsx --env-file=.env scripts/import.ts",
     "db:demo": "tsx --env-file=.env prisma/seed-demo.ts",
-    "mail:test": "tsx --env-file=.env scripts/test-email.ts"
+    "mail:test": "tsx --env-file=.env scripts/test-email.ts",
+    "vercel-build": "prisma migrate deploy && next build",
+    "db:transfert": "tsx --env-file=.env scripts/transferer-sqlite.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
@@ -52,5 +54,8 @@
     "deepmerge-ts": "^8.0.3",
     "effect": "^3.22.1",
     "nodemailer": "$nodemailer"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }
