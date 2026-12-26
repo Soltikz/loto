@@ -57,10 +57,10 @@ export function reputation(avg: number | null | undefined, count: number): Reput
 }
 
 export const REPUTATION_STYLES: Record<Reputation, { hex: string; pill: string; label: string }> = {
-  good: { hex: "#16a34a", pill: "bg-emerald-600 text-white", label: "Bien noté" },
-  medium: { hex: "#f59e0b", pill: "bg-amber-500 text-white", label: "Moyen" },
-  bad: { hex: "#dc2626", pill: "bg-red-600 text-white", label: "Mal noté" },
-  none: { hex: "#9ca3af", pill: "bg-gray-400 text-white", label: "Pas encore d'avis" },
+  good: { hex: "#17704a", pill: "bg-emerald-600 text-white", label: "Bien noté" },
+  medium: { hex: "#a35200", pill: "bg-amber-500 text-white", label: "Moyen" },
+  bad: { hex: "#b3261e", pill: "bg-red-600 text-white", label: "Mal noté" },
+  none: { hex: "#6b6a80", pill: "bg-gray-400 text-white", label: "Pas encore d'avis" },
 };
 
 /** Badge « Organisateur Validé » : moyenne ≥ 4 avec au moins 3 avis. */

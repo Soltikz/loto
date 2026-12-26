@@ -1,5 +1,9 @@
 import { ListPageSkeleton } from "@/components/Skeletons";
 
 export default function Loading() {
-  return <ListPageSkeleton />;
+  return (
+    <div className="accueil-chargement">
+      <ListPageSkeleton />
+    </div>
+  );
 }

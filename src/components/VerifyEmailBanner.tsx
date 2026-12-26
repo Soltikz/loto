@@ -13,7 +13,7 @@ export async function VerifyEmailBanner() {
   if (!user || user.emailVerified) return null;
 
   return (
-    <div className="border-b border-amber-200 bg-amber-50">
+    <div className="verify-banner border-b border-amber-200 bg-amber-50">
       <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-2.5 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between">
         <p>
           📧 <strong>Confirmez votre adresse email</strong> pour publier des avis et annoncer des lotos : saisissez le code

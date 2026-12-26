@@ -10,9 +10,9 @@ export function EventCard({ event }: { event: UpcomingEvent }) {
   const o = event.organizer;
 
   return (
-    <article className="card relative flex gap-3 p-3 transition hover:border-brand-200 hover:shadow-md sm:gap-4 sm:p-4">
+    <article className="event-card card relative flex gap-3 p-3 transition hover:border-brand-200 hover:shadow-md sm:gap-4 sm:p-4">
       {/* Pastille calendrier */}
-      <div className="flex w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-brand-50 py-2 text-brand-800">
+      <div className="event-date flex w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-brand-50 py-2 text-brand-800">
         <span className="text-[11px] font-semibold uppercase">{d.weekday}</span>
         <span className="text-2xl leading-none font-extrabold">{d.day}</span>
         <span className="text-xs font-medium">{d.month}</span>
@@ -21,7 +21,7 @@ export function EventCard({ event }: { event: UpcomingEvent }) {
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-1.5">
           {soon && (
-            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800 uppercase">
+            <span className="event-soon rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800 uppercase">
               {soon}
             </span>
           )}

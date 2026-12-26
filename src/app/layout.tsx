@@ -1,13 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
+import { Alfa_Slab_One, Barlow, Oswald } from "next/font/google";
 import "./globals.css";
+import "./retro.css";
+import "./accueil.css";
 import { Header } from "@/components/Header";
 import { BottomNav } from "@/components/BottomNav";
 import { Footer } from "@/components/Footer";
 import { VerifyEmailBanner } from "@/components/VerifyEmailBanner";
 import { GeoOnArrival } from "@/components/NearMe";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+// Polices du thème « affiche de loto » : titres, sous-titres et boutons, texte.
+const alfa = Alfa_Slab_One({ variable: "--font-alfa", weight: "400", subsets: ["latin"] });
+const oswald = Oswald({ variable: "--font-oswald", subsets: ["latin"] });
+const barlow = Barlow({ variable: "--font-barlow", weight: ["400", "500", "600", "700"], subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: { default: "LotoAvis — Agenda des lotos & avis sur les organisateurs", template: "%s · LotoAvis" },
@@ -16,7 +21,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#4f46e5",
+  themeColor: "#FBF0DA",
   width: "device-width",
   initialScale: 1,
 };
@@ -24,7 +29,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fr">
-      <body className={`${geistSans.variable} min-h-dvh font-sans antialiased`}>
+      <body className={`${alfa.variable} ${oswald.variable} ${barlow.variable} min-h-dvh font-sans antialiased`}>
         <Header />
         <VerifyEmailBanner />
         <main className="mx-auto w-full max-w-5xl px-4 pt-4 pb-10">{children}</main>

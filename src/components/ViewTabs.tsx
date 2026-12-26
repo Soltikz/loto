@@ -10,7 +10,7 @@ const TABS = [
 /** Onglets de double navigation ; conservent les filtres de l'URL. */
 export function ViewTabs({ current, query }: { current: (typeof TABS)[number]["key"]; query?: string }) {
   return (
-    <div className="mb-4 grid grid-cols-3 gap-1 rounded-2xl bg-slate-200/70 p-1">
+    <div className="view-tabs mb-4 grid grid-cols-3 gap-1 rounded-2xl bg-slate-200/70 p-1">
       {TABS.map(({ key, href, label, short, icon: Icon }) => {
         const active = key === current;
         return (

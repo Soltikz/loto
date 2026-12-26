@@ -73,15 +73,17 @@ export default async function CartePage({ searchParams }: Props) {
       <FilterBar action="/carte" filters={filters} center={center} total={total} noun={["loto à venir", "lotos à venir"]} />
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex rounded-xl bg-slate-200/70 p-1 text-sm font-semibold">
+        <div className="view-tabs inline-flex rounded-xl bg-slate-200/70 p-1 text-sm font-semibold">
           <Link
             href={toggleHref(false)}
+            aria-current={showVenues ? undefined : "page"}
             className={`rounded-lg px-3 py-1.5 ${!showVenues ? "bg-white text-brand-700 shadow-sm" : "text-slate-600"}`}
           >
             Lotos à venir
           </Link>
           <Link
             href={toggleHref(true)}
+            aria-current={showVenues ? "page" : undefined}
             className={`rounded-lg px-3 py-1.5 ${showVenues ? "bg-white text-brand-700 shadow-sm" : "text-slate-600"}`}
           >
             + Salles répertoriées

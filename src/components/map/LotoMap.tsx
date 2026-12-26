@@ -35,7 +35,7 @@ function makeIcon(color: string, kind: MapPoint["kind"], count: number, label: s
       </div>
       ${
         count > 1
-          ? `<span style="position:absolute;top:-6px;right:-8px;background:#1e1b4b;color:#fff;border-radius:999px;
+          ? `<span style="position:absolute;top:-6px;right:-8px;background:#15110f;color:#fff;border-radius:999px;
                font:700 10px/1 system-ui;padding:3px 5px;border:2px solid #fff;">${count}</span>`
           : ""
       }
@@ -157,7 +157,7 @@ export default function LotoMap({
   const groups = useMemo(() => groupByLocation(points), [points]);
 
   return (
-    <div className={`relative overflow-hidden rounded-2xl border border-slate-200 shadow-sm ${className}`}>
+    <div className={`map-frame relative overflow-hidden rounded-2xl border border-slate-200 shadow-sm ${className}`}>
       <MapContainer
         center={center ?? (points[0] ? [points[0].lat, points[0].lng] : DEFAULT_CENTER)}
         zoom={zoom}
@@ -171,7 +171,7 @@ export default function LotoMap({
           <Circle
             center={center}
             radius={radiusKm * 1000}
-            pathOptions={{ color: "#4f46e5", weight: 2, fillColor: "#6366f1", fillOpacity: 0.06, dashArray: "6 6" }}
+            pathOptions={{ color: "#b7360f", weight: 2, fillColor: "#e04a1f", fillOpacity: 0.06, dashArray: "6 6" }}
           />
         ) : null}
         {userPosition && (

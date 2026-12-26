@@ -1,0 +1,350 @@
+/*
+ * Affiche à plat : angles droits, ni ombres ni cartes. Seuls les disques (dates, boules, jetons,
+ * logo) restent ronds, et le relief des grandes lettres fait partie du lettrage.
+ */
+body {
+  border: 5px solid var(--encre);
+  border-bottom-width: 0;
+
+  @media (min-width: 48rem) {
+    border-width: 8px;
+  }
+
+  /* Habillage commun à tout le site */
+  .site-header,
+  .site-header *,
+  .bottom-nav,
+  .bottom-nav *,
+  .geo-toast > div,
+  .verify-banner a {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .site-header {
+    border-bottom: 0;
+    background: var(--creme);
+    backdrop-filter: none;
+  }
+  .site-header::after {
+    content: "";
+    display: block;
+    height: 10px;
+    border-block: 3px solid var(--encre);
+    background: var(--orange);
+  }
+  .site-header .site-logo-ball {
+    border-radius: 50%;
+  }
+  .bottom-nav {
+    backdrop-filter: none;
+    border-inline: 5px solid var(--encre);
+  }
+
+  /* Accueil : pleine largeur */
+  main:has(.accueil) {
+    max-width: none;
+    padding: 0;
+  }
+  .accueil,
+  .accueil *,
+  .accueil-chargement * {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .accueil .near-me button,
+  .accueil .near-me > span:first-child {
+    border-radius: 0;
+  }
+  .accueil {
+    display: flex;
+    flex-direction: column;
+    gap: 2.75rem;
+  }
+  .accueil-colonne {
+    width: 100%;
+    max-width: 64rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  /* Affiche */
+  .affiche {
+    overflow: hidden;
+    border-bottom: 4px solid var(--encre);
+    /* Rayures d'affiche, demandées par la maquette. */
+    background: repeating-linear-gradient(
+      -14deg,
+      var(--orange) 0 74px,
+      var(--creme) 74px 80px,
+      var(--orange) 80px 92px,
+      var(--creme) 92px 98px
+    );
+  }
+  .affiche-grille {
+    display: grid;
+    gap: 1.75rem;
+    max-width: 64rem;
+    margin-inline: auto;
+    padding: 2rem 1rem 1.75rem;
+
+    @media (min-width: 56rem) {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      align-items: center;
+      column-gap: 3rem;
+      padding-block: 3rem;
+
+      .affiche-decor {
+        grid-area: 1 / 2 / span 2 / auto;
+      }
+    }
+  }
+  .affiche h1 {
+    align-self: end;
+    font-family: var(--alfa);
+    font-weight: 400;
+  }
+  .affiche-titre {
+    display: block;
+    transform: rotate(-4deg);
+    font-size: clamp(3.5rem, 19vw, 6rem);
+    line-height: 0.98;
+    color: var(--creme);
+    -webkit-text-stroke: 3px var(--encre);
+    paint-order: stroke fill;
+    text-shadow:
+      2px 2px 0 var(--encre),
+      4px 4px 0 var(--encre),
+      6px 6px 0 var(--encre),
+      8px 8px 0 var(--encre);
+  }
+  .affiche-bandeau {
+    display: inline-block;
+    margin-top: 1rem;
+    transform: rotate(-4deg);
+    background: var(--encre);
+    color: var(--creme);
+    padding: 0.3rem 0.875rem;
+    font-size: clamp(1.5rem, 6.4vw, 2.5rem);
+    line-height: 1.2;
+  }
+  .affiche-guichet {
+    align-self: start;
+    border: 3px solid var(--encre);
+    background: var(--creme);
+    padding: 0.875rem;
+  }
+  .affiche-champ {
+    min-height: 48px;
+    border: 2.5px solid var(--encre);
+    background: #fff;
+    color: var(--encre);
+    font-size: 1rem;
+  }
+  .affiche-decor {
+    width: 100%;
+    max-width: 26rem;
+    margin-inline: auto;
+  }
+  .affiche-carton {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 3px;
+    transform: rotate(5deg);
+    border: 3px solid var(--encre);
+    background: var(--creme);
+    padding: 6px;
+  }
+  .affiche-carton i {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1 / 1.2;
+    border: 2px solid var(--encre);
+    background: #fff;
+    font: 600 0.95rem var(--oswald);
+  }
+  .affiche-carton i:empty {
+    background: var(--orange);
+  }
+  .affiche-carton i[data-jeton]::after {
+    content: "";
+    position: absolute;
+    width: 82%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgb(21 17 15 / 0.35);
+  }
+  .affiche-pied {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+  .affiche .affiche-prochain {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 6.75rem;
+    aspect-ratio: 1;
+    border: 4px double var(--creme);
+    border-radius: 50%;
+    outline: 3px solid var(--encre);
+    background: var(--encre);
+    color: var(--creme);
+    font-family: var(--oswald);
+    text-transform: uppercase;
+  }
+  .affiche-boules {
+    display: flex;
+    margin-left: auto;
+    padding-bottom: 14px;
+  }
+  .affiche .affiche-boules span,
+  .affiche .affiche-boules b {
+    display: grid;
+    place-items: center;
+    border: 3px solid var(--encre);
+    border-radius: 50%;
+  }
+  .affiche-boules span {
+    width: 4.25rem;
+    height: 4.25rem;
+    background: var(--orange);
+  }
+  .affiche-boules span + span {
+    margin-left: -12px;
+  }
+  .affiche-boules span:nth-child(2) {
+    transform: translateY(14px);
+  }
+  .affiche-boules b {
+    width: 2.6rem;
+    height: 2.6rem;
+    background: var(--creme);
+    font: 700 1.2rem var(--oswald);
+  }
+  .affiche-compteurs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 1.5rem;
+    border-top: 4px solid var(--encre);
+    background: var(--encre);
+    color: var(--creme);
+    padding: 0.5rem 1rem;
+    font-family: var(--oswald);
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .affiche-compteurs strong {
+    font-size: 1.25rem;
+  }
+
+  /* Raccourcis : une bande de trois aplats */
+  .raccourcis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: -2.75rem;
+    border-bottom: 4px solid var(--encre);
+  }
+  .raccourci {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 5.5rem;
+    padding: 0.75rem 0.5rem;
+    text-align: center;
+    font: 600 0.9rem/1.2 var(--oswald);
+    text-transform: uppercase;
+
+    & + .raccourci {
+      border-left: 4px solid var(--encre);
+    }
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    &:focus-visible {
+      outline: 3px solid currentColor;
+      outline-offset: -8px;
+    }
+    @media (min-width: 40rem) {
+      flex-direction: row;
+      gap: 0.75rem;
+      font-size: 1.1rem;
+    }
+  }
+
+  /* Programme des lotos : des lignes séparées par des filets */
+  .programme {
+    border-top: 3px solid var(--encre);
+  }
+  .accueil .programme > * {
+    border: 0;
+    border-bottom: 3px solid var(--encre);
+    background: transparent;
+    padding: 1rem 0;
+  }
+  .accueil .programme > .event-card:hover {
+    background: #f4e4c9;
+    box-shadow: none;
+  }
+  .accueil .programme .event-date {
+    border-radius: 50%;
+    outline: 2px solid var(--encre);
+    outline-offset: -8px;
+  }
+
+  /* Bande « Vous y étiez » */
+  .bande-passes {
+    display: block;
+    background: var(--encre);
+    color: var(--creme);
+    padding-block: 1.25rem;
+
+    &:hover {
+      background: var(--rouge);
+    }
+    &:focus-visible {
+      outline: 3px solid var(--creme);
+      outline-offset: -8px;
+    }
+  }
+  .bande-passes-titre {
+    display: block;
+    font: 700 1.35rem/1.2 var(--oswald);
+    text-transform: uppercase;
+  }
+
+  /* Derniers avis : des colonnes et des filets */
+  .avis-colonnes {
+    display: grid;
+    column-gap: 2rem;
+    border-top: 3px solid var(--encre);
+
+    @media (min-width: 48rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .accueil .avis-colonnes > * {
+    border: 0;
+    border-bottom: 3px solid var(--encre);
+    background: transparent;
+    padding: 1rem 0;
+  }
+  .avis-vide {
+    border-block: 3px solid var(--encre);
+    padding-block: 1.5rem;
+  }
+  .accueil .avis-vide-boule {
+    border: 3px solid var(--encre);
+    border-radius: 50%;
+    background: var(--orange);
+  }
+}

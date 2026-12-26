@@ -135,7 +135,7 @@ export function GeoOnArrival() {
     warn: "bg-amber-100 text-amber-900 ring-1 ring-amber-300",
   };
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex justify-center px-4 md:bottom-6">
+    <div className="geo-toast pointer-events-none fixed inset-x-0 bottom-20 z-50 flex justify-center px-4 md:bottom-6">
       <div
         role="status"
         className={`pointer-events-auto flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold shadow-xl ${styles[toast.kind]}`}
@@ -207,7 +207,7 @@ export function NearMeControls({
 
   if (active) {
     return (
-      <div className="mt-2 flex flex-wrap items-center gap-2">
+      <div className="near-me mt-2 flex flex-wrap items-center gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-sm font-semibold text-brand-800 ring-1 ring-brand-200">
           <LocateFixed size={14} /> Autour de {label ?? "vous"} · {rayon} km
         </span>
@@ -224,7 +224,7 @@ export function NearMeControls({
   }
 
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-2">
+    <div className="near-me mt-2 flex flex-wrap items-center gap-2">
       <button
         type="button"
         onClick={locate}

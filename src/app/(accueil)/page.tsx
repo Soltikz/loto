@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Form from "next/form";
-import { ArrowRight, CalendarPlus, Map, MessageSquarePlus, Search } from "lucide-react";
+import { ArrowRight, CalendarPlus, Map, MessageSquarePlus, Search, Star } from "lucide-react";
 import { EventCard } from "@/components/EventCard";
 import { ReviewCard } from "@/components/ReviewCard";
 import { EmptyState, SectionTitle } from "@/components/ui";
@@ -8,8 +8,12 @@ import { getRecentReviews, getUpcomingEvents, parseFilters } from "@/lib/queries
 import { getDeviceZone } from "@/lib/position";
 import { NearMeControls } from "@/components/NearMe";
 import { prisma } from "@/lib/prisma";
+import { datePill } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
+
+// Décor de l'affiche (aucune donnée réelle) : un carton de loto, "" = case vide, "*" = jeton posé.
+const CARTON = "4,,23*,,41,56,,72*,,,15,,34,47*,,63,,85,8*,19,,38,,59*,,,90*".split(",");
 
 export default async function HomePage() {
   const filters = parseFilters({}, "date", await getDeviceZone());
@@ -21,77 +25,97 @@ export default async function HomePage() {
     prisma.review.count(),
   ]);
   const near = filters.zoneSource != null;
+  const next = events[0];
+  const nextDate = next && datePill(next.startsAt);
 
   return (
-    <div className="space-y-8">
-      {/* Bandeau de recherche */}
-      <section className="relative overflow-hidden rounded-3xl bg-linear-to-br from-brand-700 via-brand-600 to-violet-600 px-5 py-8 text-white shadow-lg sm:px-8 sm:py-10">
-        <div className="pointer-events-none absolute -top-8 -right-6 grid size-32 place-items-center rounded-full bg-amber-300/90 text-4xl font-black text-brand-900 shadow-xl sm:size-40 sm:text-5xl">
-          90
-        </div>
-        <div className="relative max-w-xl">
-          <h1 className="text-2xl leading-tight font-extrabold sm:text-4xl">
-            Le bon loto, <br className="sm:hidden" />
-            près de chez vous.
+    <div className="accueil">
+      {/* Affiche et recherche */}
+      <section className="affiche">
+        <div className="affiche-grille">
+          <h1>
+            <span className="affiche-titre">Le bon loto,</span> <span className="affiche-bandeau">près de chez vous.</span>
           </h1>
-          <p className="mt-2 text-brand-100 sm:text-lg">
-            L&apos;agenda des prochains lotos et les avis des joueurs sur les organisateurs : ambiance, rythme, lots,
-            buvette…
-          </p>
-          <Form action="/lotos" className="mt-5 flex gap-2 rounded-2xl bg-white p-1.5 shadow-xl">
-            <label className="relative flex-1">
-              <span className="sr-only">Ville ou code postal</span>
-              <Search size={18} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400" />
-              <input
-                name="q"
-                placeholder="Ville ou code postal"
-                className="w-full rounded-xl py-2.5 pr-2 pl-10 text-base text-slate-900 outline-none placeholder:text-slate-400"
-              />
-            </label>
-            <select
-              name="rayon"
-              defaultValue="20"
-              className="rounded-xl bg-slate-100 px-2 text-sm font-medium text-slate-700 outline-none"
-              aria-label="Rayon"
-            >
-              <option value="0">Ville</option>
-              <option value="10">10 km</option>
-              <option value="20">20 km</option>
-              <option value="50">50 km</option>
-            </select>
-            <button type="submit" className="btn-primary px-4">
-              <span className="hidden sm:inline">Trouver</span>
-              <ArrowRight size={18} className="sm:hidden" />
-            </button>
-          </Form>
-          <p className="mt-3 text-sm text-brand-100">
-            <strong className="text-white">{total}</strong> lotos à venir · <strong className="text-white">{organizerCount}</strong>{" "}
-            organisateurs · <strong className="text-white">{reviewCount}</strong> avis
-          </p>
+
+          <div className="affiche-guichet">
+            <p>
+              L&apos;agenda des prochains lotos et les avis des joueurs sur les organisateurs : ambiance, rythme, lots,
+              buvette…
+            </p>
+            <Form action="/lotos" className="mt-3 flex flex-wrap gap-2">
+              <label className="relative min-w-0 flex-[1_1_100%]">
+                <span className="sr-only">Ville ou code postal</span>
+                <Search size={18} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-500" />
+                <input name="q" placeholder="Ville ou code postal" className="affiche-champ w-full pr-2 pl-10" />
+              </label>
+              <select name="rayon" defaultValue="20" className="affiche-champ px-2" aria-label="Rayon">
+                <option value="0">Ville</option>
+                <option value="10">10 km</option>
+                <option value="20">20 km</option>
+                <option value="50">50 km</option>
+              </select>
+              <button type="submit" className="btn-primary flex-1 px-4">
+                Trouver <ArrowRight size={18} aria-hidden />
+              </button>
+            </Form>
+          </div>
+
+          <div className="affiche-decor">
+            <div className="affiche-carton" aria-hidden>
+              {CARTON.map((c, i) => (
+                <i key={i} data-jeton={c.endsWith("*") || undefined}>
+                  {c.replace("*", "")}
+                </i>
+              ))}
+            </div>
+            <div className="affiche-pied">
+              {next && nextDate && (
+                <Link href={`/lotos/${next.id}`} className="affiche-prochain">
+                  <span className="sr-only">{next.title}, </span>
+                  <span className="text-xs">Prochain</span>
+                  <span className="text-4xl leading-none">{nextDate.day}</span>
+                  <span className="text-sm">{nextDate.month}</span>
+                </Link>
+              )}
+              <div className="affiche-boules" aria-hidden>
+                {[8, 45, 73].map((n) => (
+                  <span key={n}>
+                    <b>{n}</b>
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
+
+        <p className="affiche-compteurs">
+          <span>
+            <strong>{total}</strong> lotos à venir
+          </span>
+          <span>
+            <strong>{organizerCount}</strong> organisateurs
+          </span>
+          <span>
+            <strong>{reviewCount}</strong> avis
+          </span>
+        </p>
       </section>
 
       {/* Raccourcis */}
-      <section className="grid grid-cols-3 gap-2 sm:gap-3">
+      <section className="raccourcis" aria-label="Raccourcis">
         {[
-          { href: "/carte", icon: Map, label: "Voir la carte", color: "bg-emerald-50 text-emerald-700" },
-          { href: "/avis/nouveau", icon: MessageSquarePlus, label: "Noter un loto", color: "bg-amber-50 text-amber-700" },
-          { href: "/lotos/nouveau", icon: CalendarPlus, label: "Annoncer un loto", color: "bg-brand-50 text-brand-700" },
+          { href: "/carte", icon: Map, label: "Voir la carte", color: "bg-[#145C3D] text-[#FBF0DA]" },
+          { href: "/avis/nouveau", icon: MessageSquarePlus, label: "Noter un loto", color: "bg-[#E04A1F] text-[#15110F]" },
+          { href: "/lotos/nouveau", icon: CalendarPlus, label: "Annoncer un loto", color: "bg-[#9C1C12] text-[#FBF0DA]" },
         ].map(({ href, icon: Icon, label, color }) => (
-          <Link
-            key={href}
-            href={href}
-            className="card flex flex-col items-center gap-2 p-3 text-center text-sm font-semibold text-slate-800 transition hover:shadow-md sm:flex-row sm:p-4 sm:text-left"
-          >
-            <span className={`grid size-10 place-items-center rounded-xl ${color}`}>
-              <Icon size={20} />
-            </span>
+          <Link key={href} href={href} className={`raccourci ${color}`}>
+            <Icon size={24} aria-hidden />
             {label}
           </Link>
         ))}
       </section>
 
-      <section>
+      <section className="accueil-colonne">
         <SectionTitle
           action={
             <Link href="/lotos" className="flex items-center gap-1 text-sm font-semibold text-brand-700">
@@ -104,7 +128,7 @@ export default async function HomePage() {
         <div className="-mt-2 mb-3">
           <NearMeControls active={near} label={center?.place} rayon={filters.rayon} />
         </div>
-        <div className="grid grid-cols-1 gap-3">
+        <div className="programme">
           {events.length ? (
             events.map((e) => <EventCard key={e.id} event={e} />)
           ) : (
@@ -126,15 +150,17 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <Link href="/lotos/passes" className="card flex items-center justify-between gap-3 p-4 transition hover:shadow-md">
-        <span>
-          <span className="block font-bold text-slate-900">Vous y étiez ? Notez-le</span>
-          <span className="text-sm text-slate-600">Retrouvez les lotos récents près de chez vous.</span>
+      <Link href="/lotos/passes" className="bande-passes">
+        <span className="accueil-colonne flex items-center justify-between gap-3">
+          <span>
+            <span className="block font-bold bande-passes-titre">Vous y étiez ? Notez-le</span>
+            <span className="block">Retrouvez les lotos récents près de chez vous.</span>
+          </span>
+          <ArrowRight size={24} aria-hidden className="shrink-0" />
         </span>
-        <ArrowRight size={18} className="shrink-0 text-brand-700" />
       </Link>
 
-      <section>
+      <section className="accueil-colonne">
         <SectionTitle
           action={
             reviews.length > 0 && (
@@ -147,14 +173,16 @@ export default async function HomePage() {
           Derniers avis
         </SectionTitle>
         {reviews.length ? (
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div className="avis-colonnes">
             {reviews.map((r) => (
               <ReviewCard key={r.id} review={r} showOrganizer detailed={false} />
             ))}
           </div>
         ) : (
-          <div className="card flex flex-col items-center gap-3 px-6 py-8 text-center sm:flex-row sm:text-left">
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-amber-100 text-2xl">⭐</span>
+          <div className="avis-vide flex flex-col items-center gap-3 text-center sm:flex-row sm:text-left">
+            <span className="grid size-12 shrink-0 place-items-center avis-vide-boule">
+              <Star size={22} aria-hidden />
+            </span>
             <div className="flex-1">
               <p className="font-bold text-slate-900">Aucun avis pour l&apos;instant</p>
               <p className="text-sm text-slate-600">

@@ -6,8 +6,8 @@ import { logoutAction } from "@/actions/auth";
 
 export function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-2 font-extrabold tracking-tight text-slate-900">
-      <span className="grid size-8 place-items-center rounded-full bg-brand-600 text-sm text-white shadow-inner ring-2 ring-amber-300">
+    <Link href="/" className="site-logo flex items-center gap-2 font-extrabold tracking-tight text-slate-900">
+      <span className="site-logo-ball grid size-8 place-items-center rounded-full bg-brand-600 text-sm text-white shadow-inner ring-2 ring-amber-300">
         90
       </span>
       <span className="text-lg">
@@ -31,7 +31,7 @@ export async function Header() {
     ? (await prisma.review.count({ where: open })) + (await prisma.event.count({ where: open }))
     : 0;
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
+    <header className="site-header sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4">
         <Logo />
         <nav className="hidden items-center gap-1 md:flex">
