@@ -1,0 +1,129 @@
+/*
+ * Mode sombre : « la salle éteinte ». Même affiche, mêmes rôles de couleur, fond brun-noir.
+ * Activé par data-theme="dark" sur <html> (voir components/ThemeToggle.tsx).
+ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-brand-50: #2b231d;
+  --color-brand-100: #33271d;
+  --color-brand-200: #5c4c3e;
+  --color-brand-300: #ff7f8b;
+  --color-brand-500: #ff7f8b;
+  --color-brand-600: #ff7f8b;
+  --color-brand-700: #ff7f8b;
+  --color-brand-800: #ffab86;
+  --color-brand-900: #fbf0da;
+
+  --color-slate-50: #1c1714;
+  --color-slate-100: #2b231d;
+  --color-slate-200: #3d322a;
+  --color-slate-300: #5c4c3e;
+  --color-slate-400: #9c8a74;
+  --color-slate-500: #bba98f;
+  --color-slate-600: #cdbb9f;
+  --color-slate-700: #ddccae;
+  --color-slate-800: #ecdcbd;
+  --color-slate-900: #fbf0da;
+
+  --color-amber-50: #2e2418;
+  --color-amber-100: #33270f;
+  --color-amber-200: #4a3a24;
+  --color-amber-300: #8a6a3a;
+  --color-amber-400: #ff7f8b;
+  --color-amber-600: #f0a04a;
+  --color-amber-700: #f0a04a;
+  --color-amber-800: #ffc27a;
+  --color-amber-900: #ffd9a8;
+
+  --color-emerald-50: #17241c;
+  --color-emerald-100: #1d2f23;
+  --color-emerald-200: #2f5a43;
+  --color-emerald-300: #4a8266;
+  --color-emerald-700: #7fc8a0;
+  --color-emerald-800: #a5dcc0;
+
+  --color-red-50: #2f1813;
+  --color-red-100: #3b1d16;
+  --color-red-200: #6e342a;
+  --color-red-300: #94483a;
+  --color-red-700: #ff9d8f;
+  --color-red-800: #ffbcb2;
+
+  --color-sky-50: #1c1714;
+  --color-sky-200: #fbf0da;
+  --color-sky-700: #fbf0da;
+
+  body {
+    --creme: #1c1714;
+    --creme-2: #2b231d;
+    --champ: #120e0c;
+    --encre: #f3e4c6;
+    --cadre: #0b0807;
+    --bande: #0b0807;
+    --sur-bande: #fbf0da;
+    --cerise-fonce: #ff7f8b;
+    --rouge: #ff9d8f;
+    --vert: #7fc8a0;
+    --note-good: #7fc8a0;
+    --note-medium: #f0a04a;
+    --note-bad: #ff9d8f;
+    --note-none: #b9b8cc;
+  }
+
+  /* L'affiche baisse d'un ton ; le lettrage, le carton et les boules gardent leurs couleurs. */
+  .affiche {
+    --affiche-fond: #7d1420;
+    --affiche-raie: #c99a68;
+  }
+  .raccourcis,
+  .raccourci,
+  .affiche,
+  .affiche-compteurs {
+    border-color: var(--cadre);
+  }
+  .bande-passes:hover {
+    background: #3b1d16;
+  }
+
+  /* Texte foncé sur les aplats clairs (le blanc n'y serait pas lisible). */
+  .bg-brand-600,
+  .bg-amber-500:not(.rating-pill) {
+    color: #15110f;
+  }
+  /* Le bouton Google reste blanc. */
+  .google-btn {
+    color: #221b16;
+
+    &:hover {
+      background: #f1f1f1;
+    }
+  }
+
+  /* Fonds de carte assombris */
+  .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.85);
+  }
+  .leaflet-container,
+  .leaflet-bar a,
+  .leaflet-control-attribution {
+    background: #1c1714 !important;
+    color: #f3e4c6 !important;
+  }
+}
+
+/* Reliefs et ombres portées : noirs, jamais crème. */
+:root[data-theme="dark"] body {
+  --ombre: 5px 5px 0 var(--cadre);
+
+  main h1:not(:has(.affiche-titre)) {
+    color: #ff7f8b;
+    text-shadow:
+      1px 1px 0 #000,
+      2px 2px 0 #000,
+      3px 3px 0 #000;
+  }
+  main [aria-busy] h1 {
+    text-shadow: none;
+  }
+}

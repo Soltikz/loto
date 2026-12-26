@@ -14,9 +14,9 @@ export function brandIcon(size: number, padding = 0) {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            background: "#e04a1f",
+            background: "#c8202f",
             border: `${Math.max(2, Math.round(ball * 0.07))}px solid #fbf0da`,
-            color: "#15110f",
+            color: "#fbf0da",
             fontSize: Math.round(ball * 0.46),
             fontWeight: 700,
           }}

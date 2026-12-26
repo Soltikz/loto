@@ -3,7 +3,7 @@
  * logo) restent ronds, et le relief des grandes lettres fait partie du lettrage.
  */
 body {
-  border: 5px solid var(--encre);
+  border: 5px solid var(--cadre);
   border-bottom-width: 0;
 
   @media (min-width: 48rem) {
@@ -30,14 +30,14 @@ body {
     display: block;
     height: 10px;
     border-block: 3px solid var(--encre);
-    background: var(--orange);
+    background: var(--cerise);
   }
   .site-header .site-logo-ball {
     border-radius: 50%;
   }
   .bottom-nav {
     backdrop-filter: none;
-    border-inline: 5px solid var(--encre);
+    border-inline: 5px solid var(--cadre);
   }
 
   /* Accueil : pleine largeur */
@@ -74,11 +74,25 @@ body {
     /* Rayures d'affiche, demandées par la maquette. */
     background: repeating-linear-gradient(
       -14deg,
-      var(--orange) 0 74px,
-      var(--creme) 74px 80px,
-      var(--orange) 80px 92px,
-      var(--creme) 92px 98px
+      var(--affiche-fond, var(--cerise)) 0 74px,
+      var(--affiche-raie, var(--creme)) 74px 80px,
+      var(--affiche-fond, var(--cerise)) 80px 92px,
+      var(--affiche-raie, var(--creme)) 92px 98px
     );
+  }
+  /* Le lettrage et les objets du jeu ne changent pas avec le thème. */
+  .affiche-titre,
+  .affiche-bandeau,
+  .affiche-carton,
+  .affiche-boules,
+  .affiche .affiche-prochain {
+    --creme: #fbf0da;
+    --encre: #15110f;
+    --champ: #fff;
+  }
+  .affiche-carton,
+  .affiche-boules {
+    color: var(--encre);
   }
   .affiche-grille {
     display: grid;
@@ -136,7 +150,7 @@ body {
   .affiche-champ {
     min-height: 48px;
     border: 2.5px solid var(--encre);
-    background: #fff;
+    background: var(--champ);
     color: var(--encre);
     font-size: 1rem;
   }
@@ -160,11 +174,11 @@ body {
     place-items: center;
     aspect-ratio: 1 / 1.2;
     border: 2px solid var(--encre);
-    background: #fff;
+    background: var(--champ);
     font: 600 0.95rem var(--oswald);
   }
   .affiche-carton i:empty {
-    background: var(--orange);
+    background: var(--cerise);
   }
   .affiche-carton i[data-jeton]::after {
     content: "";
@@ -212,7 +226,7 @@ body {
   .affiche-boules span {
     width: 4.25rem;
     height: 4.25rem;
-    background: var(--orange);
+    background: var(--cerise);
   }
   .affiche-boules span + span {
     margin-left: -12px;
@@ -232,8 +246,8 @@ body {
     justify-content: center;
     column-gap: 1.5rem;
     border-top: 4px solid var(--encre);
-    background: var(--encre);
-    color: var(--creme);
+    background: var(--bande);
+    color: var(--sur-bande);
     padding: 0.5rem 1rem;
     font-family: var(--oswald);
     text-transform: uppercase;
@@ -292,7 +306,7 @@ body {
     padding: 1rem 0;
   }
   .accueil .programme > .event-card:hover {
-    background: #f4e4c9;
+    background: var(--creme-2);
     box-shadow: none;
   }
   .accueil .programme .event-date {
@@ -304,15 +318,15 @@ body {
   /* Bande « Vous y étiez » */
   .bande-passes {
     display: block;
-    background: var(--encre);
-    color: var(--creme);
+    background: var(--bande);
+    color: var(--sur-bande);
     padding-block: 1.25rem;
 
     &:hover {
       background: var(--rouge);
     }
     &:focus-visible {
-      outline: 3px solid var(--creme);
+      outline: 3px solid var(--sur-bande);
       outline-offset: -8px;
     }
   }
@@ -345,6 +359,6 @@ body {
   .accueil .avis-vide-boule {
     border: 3px solid var(--encre);
     border-radius: 50%;
-    background: var(--orange);
+    background: var(--cerise);
   }
 }

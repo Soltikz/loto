@@ -3,7 +3,7 @@ import { replyToReviewAction } from "@/actions/moderation";
 import { ReviewActions } from "@/components/ReviewActions";
 import { Stars, VerdictBadge } from "@/components/ui";
 import { formatDateShort, timeAgo } from "@/lib/format";
-import { CRITERIA, formatRating, reputation, REPUTATION_STYLES } from "@/lib/ratings";
+import { CRITERIA, formatRating, reputation } from "@/lib/ratings";
 
 type ReviewLike = {
   id: string;
@@ -39,7 +39,7 @@ export function ReviewCard({
   /** Utilisateur connecté (null = visiteur) ; undefined = pas de boutons Signaler / Supprimer. */
   viewerId?: string | null;
 }) {
-  const color = REPUTATION_STYLES[reputation(r.overall, 1)].hex;
+  const color = `var(--note-${reputation(r.overall, 1)})`;
   return (
     <article className="card p-4">
       <header className="flex items-start justify-between gap-3">

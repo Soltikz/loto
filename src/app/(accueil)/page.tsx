@@ -105,8 +105,8 @@ export default async function HomePage() {
       <section className="raccourcis" aria-label="Raccourcis">
         {[
           { href: "/carte", icon: Map, label: "Voir la carte", color: "bg-[#145C3D] text-[#FBF0DA]" },
-          { href: "/avis/nouveau", icon: MessageSquarePlus, label: "Noter un loto", color: "bg-[#E04A1F] text-[#15110F]" },
-          { href: "/lotos/nouveau", icon: CalendarPlus, label: "Annoncer un loto", color: "bg-[#9C1C12] text-[#FBF0DA]" },
+          { href: "/avis/nouveau", icon: MessageSquarePlus, label: "Noter un loto", color: "bg-[#C8202F] text-[#FBF0DA]" },
+          { href: "/lotos/nouveau", icon: CalendarPlus, label: "Annoncer un loto", color: "bg-[#6E0F24] text-[#FBF0DA]" },
         ].map(({ href, icon: Icon, label, color }) => (
           <Link key={href} href={href} className={`raccourci ${color}`}>
             <Icon size={24} aria-hidden />

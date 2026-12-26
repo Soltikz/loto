@@ -3,6 +3,8 @@ import { Alfa_Slab_One, Barlow, Oswald } from "next/font/google";
 import "./globals.css";
 import "./retro.css";
 import "./accueil.css";
+import "./sombre.css";
+import { THEME_SCRIPT } from "@/lib/theme";
 import { Header } from "@/components/Header";
 import { BottomNav } from "@/components/BottomNav";
 import { Footer } from "@/components/Footer";
@@ -28,7 +30,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr">
+    // data-theme est posé par le script avant l'affichage : React ne doit pas s'en étonner.
+    <html lang="fr" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className={`${alfa.variable} ${oswald.variable} ${barlow.variable} min-h-dvh font-sans antialiased`}>
         <Header />
         <VerifyEmailBanner />

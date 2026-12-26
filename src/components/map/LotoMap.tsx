@@ -171,7 +171,7 @@ export default function LotoMap({
           <Circle
             center={center}
             radius={radiusKm * 1000}
-            pathOptions={{ color: "#b7360f", weight: 2, fillColor: "#e04a1f", fillOpacity: 0.06, dashArray: "6 6" }}
+            pathOptions={{ color: "#a81826", weight: 2, fillColor: "#c8202f", fillOpacity: 0.06, dashArray: "6 6" }}
           />
         ) : null}
         {userPosition && (

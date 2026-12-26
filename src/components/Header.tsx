@@ -3,6 +3,7 @@ import { CalendarDays, LogIn, LogOut, Map, Plus, ShieldCheck, UserRound, Users }
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { logoutAction } from "@/actions/auth";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export function Logo() {
   return (
@@ -49,6 +50,7 @@ export async function Header() {
           <Link href="/ajouter" className="btn-primary hidden py-2! md:inline-flex">
             <Plus size={16} /> Contribuer
           </Link>
+          <ThemeToggle />
           {isAdmin && (
             <Link
               href="/admin/moderation"

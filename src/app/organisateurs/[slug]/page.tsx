@@ -139,7 +139,7 @@ export default async function OrganizerPage({ params, searchParams }: Props) {
             <ul className="space-y-2.5">
               {CRITERIA.map((c) => {
                 const v = avgOf(c.key) ?? 0;
-                const color = REPUTATION_STYLES[reputation(v, 1)].hex;
+                const color = `var(--note-${reputation(v, 1)})`;
                 return (
                   <li key={c.key}>
                     <div className="flex items-baseline justify-between text-sm">
