@@ -11,6 +11,6 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     background_color: "#fbf0da",
     theme_color: "#fbf0da",
-    icons: [192, 512].map((s) => ({ src: `/icones/${s}`, sizes: `${s}x${s}`, type: "image/png", purpose: "any" as const })),
+    icons: [192, 512].map((s) => ({ src: `/icones/${s}?v=cerise`, sizes: `${s}x${s}`, type: "image/png", purpose: "any" as const })),
   };
 }
