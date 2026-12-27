@@ -4,6 +4,7 @@ import "./globals.css";
 import "./retro.css";
 import "./accueil.css";
 import "./sombre.css";
+import "./mouvement.css";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { Header } from "@/components/Header";
 import { BottomNav } from "@/components/BottomNav";

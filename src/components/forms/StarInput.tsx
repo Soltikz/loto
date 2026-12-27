@@ -22,6 +22,8 @@ export function StarInput({
 }) {
   const [hover, setHover] = useState(0);
   const shown = hover || value;
+  // Compte les clics : les étoiles ne rebondissent qu'après un choix, pas à l'affichage.
+  const [choix, setChoix] = useState(0);
   return (
     <fieldset className="rounded-xl border border-slate-200 bg-white p-3">
       <legend className="sr-only">{label}</legend>
@@ -36,18 +38,27 @@ export function StarInput({
               <button
                 key={n}
                 type="button"
-                onClick={() => onChange(n)}
+                onClick={() => {
+                  onChange(n);
+                  setChoix(choix + 1);
+                }}
                 onMouseEnter={() => setHover(n)}
                 className="p-0.5 transition active:scale-90"
                 aria-label={`${n} étoile${n > 1 ? "s" : ""}`}
                 aria-pressed={value === n}
               >
-                <Star
-                  size={30}
-                  strokeWidth={1.5}
-                  className={n <= shown ? "text-amber-400" : "text-slate-300"}
-                  fill={n <= shown ? "currentColor" : "none"}
-                />
+                <span
+                  key={choix}
+                  className={`block ${choix && n <= value ? "rebond" : ""}`}
+                  style={{ animationDelay: `${(n - 1) * 40}ms` }}
+                >
+                  <Star
+                    size={30}
+                    strokeWidth={1.5}
+                    className={n <= shown ? "text-amber-400" : "text-slate-300"}
+                    fill={n <= shown ? "currentColor" : "none"}
+                  />
+                </span>
               </button>
             ))}
           </div>

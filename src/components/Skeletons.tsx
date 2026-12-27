@@ -1,7 +1,9 @@
+import { ViewTabs } from "@/components/ViewTabs";
+
 /** Blocs gris animés affichés pendant le chargement d'une page. */
 
 function Bar({ className = "" }: { className?: string }) {
-  return <div className={`animate-pulse rounded-lg bg-slate-200 ${className}`} />;
+  return <div className={`squelette rounded-lg bg-slate-200 ${className}`} />;
 }
 
 export function CardSkeleton() {
@@ -18,11 +20,26 @@ export function CardSkeleton() {
   );
 }
 
-export function ListPageSkeleton({ title, columns = 1 }: { title?: string; columns?: 1 | 2 }) {
+export function ListPageSkeleton({
+  title,
+  columns = 1,
+  tabs,
+}: {
+  title?: string;
+  columns?: 1 | 2;
+  /** Onglet actif : la barre reste en place pendant le chargement, et sa pastille poursuit son trajet. */
+  tabs?: React.ComponentProps<typeof ViewTabs>["current"];
+}) {
   return (
     <div aria-busy="true" aria-label="Chargement…">
       {title ? <h1 className="mb-3 text-2xl font-extrabold text-slate-300">{title}</h1> : <Bar className="mb-4 h-7 w-48" />}
-      <Bar className="mb-4 h-11 w-full rounded-2xl" />
+      {tabs ? (
+        <div inert>
+          <ViewTabs current={tabs} />
+        </div>
+      ) : (
+        <Bar className="mb-4 h-11 w-full rounded-2xl" />
+      )}
       <div className="card mb-4 space-y-3 p-4">
         <Bar className="h-11 w-full rounded-xl" />
         <Bar className="h-4 w-32" />

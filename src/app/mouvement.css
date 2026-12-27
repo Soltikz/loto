@@ -1,0 +1,102 @@
+/*
+ * Micro-interactions. On n'anime que transform, opacity et clip-path, et tout mouvement est
+ * réservé à `prefers-reduced-motion: no-preference`.
+ */
+:root {
+  --ressort: linear(0, 0.135, 0.417, 0.708, 0.933, 1.067, 1.122, 1.121, 1.091, 1.053, 1.02, 0.998, 0.987, 0.984, 0.987, 0.991, 0.996, 0.999, 1.001, 1.002, 1.002, 1.001, 1.001, 1, 1);
+}
+
+/* Squelettes de chargement : fond gris fixe, reflet qui le traverse. */
+.squelette {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Bouton d'envoi : la jauge remplit le bouton derrière son libellé. */
+.jauge {
+  position: absolute;
+  inset: 0;
+  background: var(--cerise);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.btn-primary[data-etat]:disabled {
+  opacity: 1;
+  cursor: progress;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Le contenu arrive en fondu, à la place du squelette. */
+  main > :not([aria-busy]) {
+    animation: apparition 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .squelette::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--creme) 80%, transparent), transparent);
+    transform: translateX(-100%);
+    animation: reflet 1.4s ease-in-out infinite;
+  }
+
+  /* La durée réelle d'un envoi est inconnue : on avance jusqu'à 90 %, la réponse fait le reste. */
+  .btn-primary[data-etat="envoi"] .jauge {
+    animation: jauge-avance 8s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+  }
+  .btn-primary[data-etat="fin"] .jauge {
+    animation: jauge-termine 500ms ease-out forwards;
+  }
+
+  .rebond {
+    animation: rebond 500ms var(--ressort) backwards;
+  }
+  .entree-ressort {
+    animation: entree-ressort 550ms var(--ressort) backwards;
+  }
+}
+
+@keyframes apparition {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes reflet {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes jauge-avance {
+  to {
+    transform: scaleX(0.9);
+  }
+}
+@keyframes jauge-termine {
+  from {
+    transform: scaleX(0.9);
+  }
+  50% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes rebond {
+  from {
+    transform: scale(0.55);
+  }
+}
+@keyframes entree-ressort {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+/* En sombre le bouton est clair et son libellé foncé : la jauge reste claire pour rester lisible. */
+:root[data-theme="dark"] .jauge {
+  background: #ff7f8b;
+}

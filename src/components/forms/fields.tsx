@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useTransition, type FormEvent } from "react";
+import { useActionState, useState, useTransition, type FormEvent } from "react";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 
 export function FieldError({ errors }: { errors?: string[] }) {
@@ -26,11 +26,28 @@ export function FormSuccess({ message }: { message?: string }) {
   );
 }
 
-export function SubmitButton({ pending, children }: { pending: boolean; children: React.ReactNode }) {
+/** Bouton d'envoi qui se transforme en barre de progression le temps de la réponse. */
+export function SubmitButton({ pending, disabled, children }: { pending: boolean; disabled?: boolean; children: React.ReactNode }) {
+  const [avant, setAvant] = useState(pending);
+  const [etat, setEtat] = useState<"envoi" | "fin" | undefined>(pending ? "envoi" : undefined);
+  if (pending !== avant) {
+    setAvant(pending);
+    setEtat(pending ? "envoi" : "fin");
+  }
   return (
-    <button type="submit" disabled={pending} className="btn-primary w-full py-3 text-base sm:w-auto">
-      {pending && <Loader2 size={18} className="animate-spin" />}
-      {children}
+    <button
+      type="submit"
+      disabled={pending || disabled}
+      aria-busy={pending}
+      data-etat={etat}
+      className="btn-primary relative w-full overflow-hidden py-3 text-base sm:w-auto"
+    >
+      {etat && <span aria-hidden className="jauge" onAnimationEnd={() => etat === "fin" && setEtat(undefined)} />}
+      <span className="relative inline-flex items-center gap-2">
+        {/* Sans animations, une icône fixe signale l'envoi en cours. */}
+        {pending && <Loader2 size={18} className="hidden motion-reduce:block" />}
+        {children}
+      </span>
     </button>
   );
 }

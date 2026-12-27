@@ -35,7 +35,7 @@ export function ConfirmCodeForm({ next }: { next: string }) {
             6 chiffres, valable 15 minutes.
           </span>
         </label>
-        <SubmitButton pending={pending || code.length !== 6}>Confirmer mon email</SubmitButton>
+        <SubmitButton pending={pending} disabled={code.length !== 6}>Confirmer mon email</SubmitButton>
       </form>
       <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-4 text-sm">
         <span className="text-slate-600">Code expiré ou perdu ?</span>

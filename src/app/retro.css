@@ -324,7 +324,7 @@ body {
     border-radius: 8px;
     background: var(--creme);
   }
-  .view-tabs a {
+  .view-tabs .onglet {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -333,7 +333,7 @@ body {
     font-family: var(--oswald);
     text-transform: uppercase;
   }
-  .view-tabs a[aria-current="page"] {
+  .view-tabs .pastille {
     background: var(--encre);
     color: var(--creme);
   }

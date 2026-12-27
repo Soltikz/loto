@@ -138,7 +138,7 @@ export function GeoOnArrival() {
     <div className="geo-toast pointer-events-none fixed inset-x-0 bottom-20 z-50 flex justify-center px-4 md:bottom-6">
       <div
         role="status"
-        className={`pointer-events-auto flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold shadow-xl ${styles[toast.kind]}`}
+        className={`entree-ressort pointer-events-auto flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold shadow-xl ${styles[toast.kind]}`}
       >
         {toast.kind === "info" ? <Loader2 size={16} className="animate-spin" /> : <MapPin size={16} />}
         {toast.text}
